@@ -6,6 +6,15 @@ import { highlightCode } from "@/lib/highlight"
 import { SvgBlock } from "@/app/components/svg-block"
 import { Callout } from "@/app/components/callout"
 import { DiagramError } from "@/app/components/diagram-error"
+// TikZ SVGs don't draw glyphs as paths: their <text> elements name TeX
+// fonts (font-family="cmmi10", "cmr7", ...) and hold each glyph's raw
+// position in that font. Without these @font-face rules the browser
+// falls back to an ordinary font and shows those positions as ASCII —
+// cmmi10's ω sits at "!", so ω rendered as "!". The CSS ships with
+// node-tikzjax alongside the BaKoMa TTFs it points at; Next bundles the
+// TTFs as static assets and the browser only fetches the ones a page
+// actually uses.
+import "node-tikzjax/css/fonts.css"
 
 // Walks a TreeNode produced by the backend's markdown parser and
 // dispatches on node.type — this file should never need to know
