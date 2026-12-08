@@ -45,6 +45,30 @@ export async function getNote(slug: string): Promise<Note | null> {
   return res.json()
 }
 
+// GET /api/auth/me — which user a backend token belongs to, or null if
+// the backend rejects it (invalid or expired). authorization is the raw
+// "Bearer ..." header value. Never cached: it's an access check.
+export async function getTokenUserId(authorization: string): Promise<number | null> {
+  const res = await fetch(`${BASE}/api/auth/me`, {
+    headers: { Authorization: authorization },
+    cache: "no-store",
+  })
+  if (!res.ok) return null
+  const body = await res.json()
+  return typeof body.user_id === "number" ? body.user_id : null
+}
+
+// A note's author straight from the backend, bypassing getNote()'s cache
+// — for deciding who may refresh that cache, the cached copy is exactly
+// what can't be relied on. null if there's no such note.
+export async function getNoteAuthorUncached(slug: string): Promise<number | null> {
+  const res = await fetch(`${BASE}/api/notes/${slug}`, { cache: "no-store" })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`get note ${slug}: ${res.status}`)
+  const note: Note = await res.json()
+  return note.author_user_id
+}
+
 // GET /api/notes — the public feed, newest first. limit is capped and
 // defaulted on the backend itself; passing it through here just avoids
 // over-fetching when a caller (e.g. search) wants a wider page to filter
@@ -100,8 +124,10 @@ export interface PublishInput {
 
 // POST /api/notes, behind the backend's RequireAuth — token is the
 // session's backendToken (the JWT digitalgarden-backend's own login
-// issued, not Google's). v1 is text-only, matching CLAUDE.md's Upload
-// scope: no attachment upload yet.
+// issued, not Google's). Sends no attachments: a browser can't read the
+// images around the note in the user's vault, so a note that embeds local
+// images is rejected (400, listing them) and has to go through the
+// backend's command-line publish script (cmd/publish) instead.
 export async function publishNote(token: string, input: PublishInput): Promise<Note> {
   const res = await fetch(`${PUBLIC_BASE}/api/notes`, {
     method: "POST",
