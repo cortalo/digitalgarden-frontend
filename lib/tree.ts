@@ -8,5 +8,12 @@ export interface TreeNode {
   lang?: string
   href?: string
   ordered?: boolean
+  // "image" nodes only. src is always an absolute http(s) URL: the backend
+  // resolves a note's local images to their uploaded copies before it
+  // stores the tree. width is the author's explicit size (Obsidian's
+  // `![[x.png|300]]`), absent when they didn't give one.
+  src?: string
+  alt?: string
+  width?: number
   children?: TreeNode[]
 }

@@ -69,6 +69,31 @@ export async function RenderTree({ node }: { node: TreeNode }) {
       return <li>{children}</li>
     case "text":
       return <>{node.text}</>
+    case "lineBreak":
+      // A newline inside a paragraph. Obsidian (strict line breaks off,
+      // its default) shows each one as a line break, so the page does too.
+      return <br />
+    case "image":
+      // A plain <img>, not next/image: src is any host (an uploaded image
+      // on Supabase Storage, or an external one the author linked), which
+      // next/image would need allow-listed, and the backend doesn't know
+      // an image's dimensions to give it. The width attribute is only the
+      // author's explicit size; max-w-full + h-auto keep any image inside
+      // the column at its own aspect ratio. my-0 overrides prose's large
+      // image margins, which would push apart the lines around an image
+      // that sits inline in a sentence. no-referrer: viewing a note
+      // shouldn't tell an external image host which note it was.
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={node.src}
+          alt={node.alt ?? ""}
+          width={node.width}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="my-0 inline-block h-auto max-w-full align-middle"
+        />
+      )
     case "bold":
       return <strong>{children}</strong>
     case "italic":
