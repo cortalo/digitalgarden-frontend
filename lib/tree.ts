@@ -15,5 +15,8 @@ export interface TreeNode {
   src?: string
   alt?: string
   width?: number
+  // "heading" nodes only: the heading's anchor, unique within the note.
+  // Absent on trees parsed before the backend started generating it.
+  id?: string
   children?: TreeNode[]
 }

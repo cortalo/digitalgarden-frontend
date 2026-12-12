@@ -6,6 +6,8 @@ import { getNote, deleteNote, noteDownloadUrl, noteCacheTag } from "@/lib/api"
 import { isNoteAuthor } from "@/lib/authz"
 import { RenderTree } from "@/app/components/render-tree"
 import { FavoriteButton } from "@/app/components/favorite-button"
+import { Toc } from "@/app/components/toc"
+import { headingsOf } from "@/lib/toc"
 import { Button } from "@/components/ui/button"
 import {
   AlertDialog,
@@ -73,8 +75,26 @@ export default async function NotePage({
     redirect("/feed")
   }
 
+  // A table of contents for one or two headings is just noise.
+  const toc = headingsOf(note.tree)
+  const showToc = toc.length >= 3
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <main className="relative mx-auto w-full max-w-3xl px-6 py-16">
+      {showToc && (
+        // Wide screens: a sidebar in the margin right of the note, outside
+        // the column, so the note keeps the same width and centering it
+        // has without one. The aside spans the column's full height so
+        // the list inside can stick while the whole note scrolls by.
+        <aside className="absolute top-16 bottom-16 left-full hidden w-56 xl:block">
+          <div data-toc-scroll className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              On this page
+            </p>
+            <Toc items={toc} />
+          </div>
+        </aside>
+      )}
       <div className="mb-8 border-b border-border pb-6">
         <h1 className="mb-4 text-3xl font-semibold tracking-tight text-foreground">
           {note.title}
@@ -149,6 +169,16 @@ export default async function NotePage({
           </div>
         </div>
       </div>
+      {showToc && (
+        // Narrower screens have no margin to put it in: a collapsed list
+        // above the note instead.
+        <details className="mb-8 rounded-lg border border-border px-4 py-3 xl:hidden">
+          <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+            On this page
+          </summary>
+          <Toc items={toc} className="mt-3" />
+        </details>
+      )}
       <RenderTree node={note.tree} />
     </main>
   )

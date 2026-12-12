@@ -46,7 +46,13 @@ export async function RenderTree({ node }: { node: TreeNode }) {
       return <div className="prose max-w-none">{children}</div>
     case "heading": {
       const Tag = `h${node.depth ?? 1}` as keyof React.JSX.IntrinsicElements
-      return <Tag>{children}</Tag>
+      // scroll-mt: a table-of-contents jump lands with a little room
+      // above the heading instead of flush against the viewport's top.
+      return (
+        <Tag id={node.id} className="scroll-mt-6">
+          {children}
+        </Tag>
+      )
     }
     case "paragraph":
       return <p>{children}</p>
