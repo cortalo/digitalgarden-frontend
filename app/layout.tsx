@@ -4,6 +4,7 @@ import "./globals.css";
 import "katex/dist/katex.min.css";
 import { TopNav } from "@/app/components/top-nav";
 import { BottomNav } from "@/app/components/bottom-nav";
+import { SiteFooter } from "@/app/components/site-footer";
 import { auth } from "@/auth";
 
 const geistSans = Geist({
@@ -36,6 +37,7 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col pb-16 lg:pb-0">
         <TopNav session={session} />
         {children}
+        <SiteFooter />
         <BottomNav session={session} />
       </body>
     </html>
